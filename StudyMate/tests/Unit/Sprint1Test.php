@@ -51,9 +51,7 @@ class Sprint1Test extends TestCase
         ];
     }
 
-    // =====================================================
     // 1. IMPLEMENTASI BASIS DATA
-    // =====================================================
 
     public function test_user_casts_json_attributes(): void
     {

@@ -18,7 +18,7 @@ return new class extends Migration
             $table->string('password', 255);
             $table->json('lokasi');
             $table->string('gender', 100);
-            $table->string('prodi', 100);
+            $table->string('prodi', 100)->nullable();
             $table->json('bidang_diminati')->nullable();
             $table->string('foto_profil', 255)->nullable();
             $table->integer('streak')->default(0);

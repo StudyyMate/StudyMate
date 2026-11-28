@@ -6,6 +6,7 @@ use App\Http\Controllers\LoginController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RecommendationController;
 use App\Http\Controllers\ChatController;
+use App\Http\Controllers\JadwalController;
 
 // API Proxy Wilayah (Registrasi & Profil)
 Route::get('/api/wilayah/provinces', [RegisterController::class, 'getProvinces']);
@@ -57,9 +58,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/chat-room/{partner}/messages', [ChatController::class, 'messages'])->name('chat.messages');
     Route::post('/chat-room/{partner}/messages', [ChatController::class, 'send'])->name('chat.messages.send');
 
-    Route::get('/jadwal', function () {
-        return view('jadwal');
-    })->name('jadwal');
+    Route::get('/jadwal', [JadwalController::class, 'index'])->name('jadwal');
+    Route::post('/jadwal', [JadwalController::class, 'store'])->name('jadwal.store');
+    Route::get('/jadwal/search-teman', [JadwalController::class, 'searchTeman'])->name('jadwal.searchTeman');
+    Route::post('/jadwal/{jadwal}/respond', [JadwalController::class, 'respond'])->name('jadwal.respond');
 
     Route::get('/validasi', function () {
         return view('validasifoto');
@@ -69,6 +71,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/profil', [ProfileController::class, 'update'])->name('profil.update');
 
     Route::get('/cari', [RecommendationController::class, 'index'])->name('cari');
+    Route::get('/rekomendasi/semua', [RecommendationController::class, 'allRecommendations'])->name('rekomendasi.semua');
     Route::get('/hasil', [RecommendationController::class, 'search'])->name('hasil');
 
     Route::get('/materi', function () {

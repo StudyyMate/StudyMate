@@ -4,6 +4,7 @@
 @section('main-class', 'cari-main')
 
 @section('content')
+  @if(empty($hideFilters))
   <div class="intro">
     <h1 class="page-title pj-xbold">Cari Teman Belajar</h1>
     <p class="page-lead pj-med">Temukan teman belajar yang sesuai dengan kriteriamu.</p>
@@ -83,9 +84,10 @@
       <p class="hint pj-med">Lihat teman belajar yang paling cocok untukmu</p>
     </div>
   </form>
+  @endif
 
   {{-- Section Rekomendasi Teman Belajar (Content-Based Filtering / FR-04 & Usecase 5) --}}
-  <div class="intro tight" style="margin-top: 40px;">
+  <div class="intro tight" style="{{ empty($hideFilters) ? 'margin-top: 40px;' : 'margin-top: 10px;' }}">
     <h2 class="page-title pj-xbold" style="font-size: 20px;">Rekomendasi Teman Belajar</h2>
     <p class="page-lead pj-med">Disarankan khusus untukmu berdasarkan kesesuaian profil belajar.</p>
   </div>

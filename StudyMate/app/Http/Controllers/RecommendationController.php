@@ -37,23 +37,38 @@ class RecommendationController extends Controller
     }
 
     /**
-     * Tampilkan halaman Cari Teman Belajar + Rekomendasi Teman Belajar (FR-04)
+     * Tampilkan halaman Cari Teman Belajar dengan Form Pencarian (FR-04)
      */
     public function index()
     {
         /** @var User $currentUser */
         $currentUser = Auth::user();
 
-        // Ambil semua rekomendasi relevan agar tombol Load More bisa menampilkan
-        // kandidat berikutnya dengan persentase kecocokan lebih rendah.
         $recommendations = $this->recommendationService->getRecommendations(
             $currentUser,
             User::count()
-        )->take(10);
+        )->take(6);
 
         $filterOptions = $this->getFilterOptions();
 
         return view('cari', compact('recommendations', 'filterOptions'));
+    }
+
+    /**
+     * Tampilkan halaman Semua Rekomendasi Teman Belajar (tanpa form pencarian)
+     */
+    public function allRecommendations()
+    {
+        /** @var User $currentUser */
+        $currentUser = Auth::user();
+
+        $recommendations = $this->recommendationService->getRecommendations(
+            $currentUser,
+            User::count()
+        );
+
+        $hideFilters = true;
+        return view('cari', compact('recommendations', 'hideFilters'));
     }
 
     /**

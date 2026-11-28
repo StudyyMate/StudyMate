@@ -17,7 +17,7 @@
   <section aria-labelledby="rek">
     <div class="sec-head">
       <h2 id="rek" class="pj-bold">Rekomendasi Teman Belajar</h2>
-      <a class="pj-semi" href="{{ route('cari') }}">Lihat semua</a>
+      <a class="pj-semi" href="{{ route('rekomendasi.semua') }}">Lihat semua</a>
     </div>
 
     @if(isset($recommendations) && $recommendations->count() > 0)

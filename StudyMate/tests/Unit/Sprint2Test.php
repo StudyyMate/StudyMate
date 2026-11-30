@@ -162,7 +162,7 @@ class Sprint2Test extends TestCase
         $recommendations = app(RecommendationService::class)
             ->getRecommendations($user);
 
-        $this->assertGreaterThan(
+        $this->assertLessThan(
             $recommendations->search(
                 fn ($item) => $item->id_user === $lowMatch->id_user
             ),
@@ -255,6 +255,7 @@ class Sprint2Test extends TestCase
         $this->assertEquals(0.0, $score);
     }
 
+ 
     public function test_similarity_program_is_case_insensitive(): void
     {
         $userA = $this->createUser([
@@ -264,14 +265,19 @@ class Sprint2Test extends TestCase
         $userB = $this->createUser([
             'email' => 'case@example.com',
             'prodi' => 'informatika',
+            'bidang_diminati' => [
+                'predefined' => ['UI/UX'],
+                'custom' => null,
+            ],
         ]);
 
         $score = app(RecommendationService::class)
             ->calculateSimilarity($userA, $userB);
 
-        // Provinsi + Kota + Prodi
+        // Provinsi 10% + Kota 50% + Prodi 25%
         $this->assertEquals(0.85, $score);
     }
+
 
     // =====================================================
     // 3. PENCARIAN TEMAN BELAJAR

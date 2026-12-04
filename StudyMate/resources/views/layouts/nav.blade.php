@@ -16,7 +16,9 @@
       <a href="/chat" class="{{ request()->is('chat*') ? 'active' : '' }}" {!! request()->is('chat*') ? 'aria-current="page"' : '' !!}>
         <span class="ico">
           <img src="{{ asset('image/49218.svg') }}" width="18.3333" height="18.3333" alt="" />
-          <span class="count">3</span>
+          @if(($unreadChatCount ?? 0) > 0)
+            <span class="count">{{ $unreadChatCount > 99 ? '99+' : $unreadChatCount }}</span>
+          @endif
         </span>
         <span>Chat</span>
       </a>

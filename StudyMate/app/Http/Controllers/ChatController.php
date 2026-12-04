@@ -7,10 +7,45 @@ use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
 
 class ChatController extends Controller
 {
+    /**
+     * Hitung jumlah pesan chat baru (belum dibaca) yang masuk ke user.
+     */
+    public static function getUnreadCountForUser(int $userId): int
+    {
+        $incomingBySender = Chat::query()
+            ->where('id_penerima', $userId)
+            ->get(['id_chat', 'id_pengirim'])
+            ->groupBy('id_pengirim');
+
+        $unreadCount = 0;
+
+        foreach ($incomingBySender as $senderId => $messages) {
+            $lastSeenId = (int) Cache::get("chat_last_seen:{$userId}:{$senderId}", 0);
+            $unreadCount += $messages->where('id_chat', '>', $lastSeenId)->count();
+        }
+
+        return $unreadCount;
+    }
+
+    /**
+     * Tandai seluruh pesan masuk dari partner tertentu sudah dilihat oleh user.
+     */
+    public static function markThreadAsRead(int $userId, int $partnerId): void
+    {
+        $maxChatId = Chat::query()
+            ->where('id_pengirim', $partnerId)
+            ->where('id_penerima', $userId)
+            ->max('id_chat');
+
+        if ($maxChatId) {
+            Cache::forever("chat_last_seen:{$userId}:{$partnerId}", (int) $maxChatId);
+        }
+    }
     public function index(): View
     {
         $userId = Auth::id();
@@ -53,12 +88,16 @@ class ChatController extends Controller
     {
         abort_if($partner->id_user === Auth::id(), 404);
 
+        self::markThreadAsRead((int) Auth::id(), (int) $partner->id_user);
+
         return view('chat-room', compact('partner'));
     }
 
     public function messages(User $partner): JsonResponse
     {
         abort_if($partner->id_user === Auth::id(), 404);
+
+        self::markThreadAsRead((int) Auth::id(), (int) $partner->id_user);
 
         $messages = Chat::query()
             ->where(function ($query) use ($partner) {

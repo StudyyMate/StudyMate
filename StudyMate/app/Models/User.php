@@ -32,6 +32,7 @@ class User extends Authenticatable
         'bidang_diminati',
         'foto_profil',
         'streak',
+        'notifikasi_aktif',
     ];
 
     /**
@@ -56,6 +57,7 @@ class User extends Authenticatable
             'password' => 'hashed',
             'lokasi' => 'array',
             'bidang_diminati' => 'array',
+            'notifikasi_aktif' => 'boolean',
         ];
     }
 

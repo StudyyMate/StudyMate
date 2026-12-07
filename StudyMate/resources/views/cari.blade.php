@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Cari Teman Belajar')
+@section('title', !empty($hideFilters) ? 'Rekomendasi Teman Belajar' : 'Cari Teman Belajar')
 @section('main-class', 'cari-main')
 
 @section('content')
@@ -10,7 +10,16 @@
     <p class="page-lead pj-med">Temukan teman belajar yang sesuai dengan kriteriamu.</p>
   </div>
 
-  <form class="filters" action="{{ route('hasil') }}" method="get">
+  <form class="filters" id="searchForm" action="{{ route('hasil') }}" method="get">
+    <input type="hidden" name="submitted" value="1" />
+    <div
+      id="searchError"
+      class="jd-flash error in-med"
+      role="alert"
+      style="margin-bottom: 14px; {{ $errors->has('search') ? '' : 'display:none;' }}"
+    >
+      {{ $errors->first('search') ?: 'Data tidak boleh kosong. Pilih minimal satu kriteria pencarian.' }}
+    </div>
     <div class="grid">
       <div class="field">
         <label class="field-label pj-bold" for="provinsi">Provinsi <span class="filter-optional">Opsional</span></label>
@@ -81,14 +90,12 @@
         Cari Teman
         <img src="{{ asset('image/66839.svg') }}" width="17" height="17" alt="" />
       </button>
-      <p class="hint pj-med">Lihat teman belajar yang paling cocok untukmu</p>
     </div>
   </form>
-  @endif
-
-  {{-- Section Rekomendasi Teman Belajar (Content-Based Filtering / FR-04 & Usecase 5) --}}
-  <div class="intro tight" style="{{ empty($hideFilters) ? 'margin-top: 40px;' : 'margin-top: 10px;' }}">
-    <h2 class="page-title pj-xbold" style="font-size: 20px;">Rekomendasi Teman Belajar</h2>
+  @else
+  {{-- Section Rekomendasi Teman Belajar (hanya tampil saat membuka "Lihat semua" dari Beranda) --}}
+  <div class="intro tight" style="margin-top: 10px;">
+    <h1 class="page-title pj-xbold">Rekomendasi Teman Belajar</h1>
     <p class="page-lead pj-med">Disarankan khusus untukmu berdasarkan kesesuaian profil belajar.</p>
   </div>
 
@@ -109,9 +116,6 @@
             <div class="card-info">
               <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
                 <p class="c-name pj-bold">{{ $rec->nama }}</p>
-                {{-- <span class="pj-bold" style="font-size: 11px; background: #eef2ff; color: #3525cd; padding: 2px 8px; border-radius: 999px;">
-                  {{ $rec->similarity_score }}% Cocok
-                </span> --}}
               </div>
               <p class="c-major pj-med">{{ $rec->prodi ?? 'Belum memilih prodi' }}</p>
               <p class="c-meta pj-med">
@@ -135,18 +139,11 @@
         </li>
       @endforeach
     </ul>
-
-    {{-- @if($recommendations->count() > 6)
-      <div id="load-more-wrapper" style="display: flex; justify-content: center; margin-top: 24px;">
-        <button id="load-more-recommendations" class="primary pj-bold" type="button">
-          Muat Lebih Banyak
-        </button>
-      </div>
-    @endif --}}
   @else
     <div style="text-align: center; padding: 32px 16px; background: #ffffff; border-radius: 12px; margin-top: 16px; border: 1px dashed #d1d5db;">
       <p class="pj-med" style="color: #6b7280; margin: 0;">Belum ada rekomendasi teman belajar yang sesuai</p>
     </div>
+  @endif
   @endif
 @endsection
 
@@ -155,25 +152,55 @@
     // Placeholder colour for unselected selects
 
 
+    const searchForm = document.getElementById('searchForm');
+    const searchError = document.getElementById('searchError');
     const provinceSelect = document.getElementById('provinsi');
     const citySelect = document.getElementById('kota');
+    const filterSelects = ['provinsi', 'kota', 'gender', 'prodi', 'bidang']
+      .map(function (id) { return document.getElementById(id); })
+      .filter(Boolean);
 
-    fetch('/api/wilayah/provinces')
-      .then(function (r) { return r.json(); })
-      .then(function (res) {
-        if (!res || !res.data) return;
-        res.data.sort(function (a, b) { return a.name.localeCompare(b.name); });
-        res.data.forEach(function (p) {
-          const opt = document.createElement('option');
-          opt.value = p.name;
-          opt.dataset.code = p.code;
-          opt.textContent = p.name;
-          provinceSelect.appendChild(opt);
+    if (searchForm && searchError) {
+      searchForm.addEventListener('submit', function (event) {
+        const hasAnyFilter = filterSelects.some(function (el) {
+          return !el.disabled && el.value.trim() !== '';
         });
-      })
-      .catch(function (err) {
-        console.error('Gagal mengambil data provinsi:', err);
+
+        if (!hasAnyFilter) {
+          event.preventDefault();
+          searchError.textContent = 'Data tidak boleh kosong. Pilih minimal satu kriteria pencarian.';
+          searchError.style.display = 'block';
+          searchError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
       });
+
+      filterSelects.forEach(function (el) {
+        el.addEventListener('change', function () {
+          if (el.value.trim() !== '') {
+            searchError.style.display = 'none';
+          }
+        });
+      });
+    }
+
+    if (provinceSelect) {
+      fetch('/api/wilayah/provinces')
+        .then(function (r) { return r.json(); })
+        .then(function (res) {
+          if (!res || !res.data) return;
+          res.data.sort(function (a, b) { return a.name.localeCompare(b.name); });
+          res.data.forEach(function (p) {
+            const opt = document.createElement('option');
+            opt.value = p.name;
+            opt.dataset.code = p.code;
+            opt.textContent = p.name;
+            provinceSelect.appendChild(opt);
+          });
+        })
+        .catch(function (err) {
+          console.error('Gagal mengambil data provinsi:', err);
+        });
+    }
 
     if (provinceSelect && citySelect) {
       provinceSelect.addEventListener('change', function () {

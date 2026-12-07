@@ -59,12 +59,20 @@
         </li>
       @endforeach
     </ul>
+  @elseif(!empty($emptyCriteriaError))
+    <div style="text-align: center; padding: 48px 16px; background: #ffffff; border-radius: 12px; margin-top: 16px; border: 1px dashed #fca5a5;">
+      <p class="pj-bold" style="font-size: 16px; color: #b91c1c; margin-bottom: 8px;">Data tidak boleh kosong</p>
+      <p class="pj-med" style="color: #6b7280; margin: 0 0 16px 0;">{{ $emptyCriteriaError }}</p>
+      <a href="{{ route('cari') }}" class="primary pj-bold" style="display: inline-block; padding: 8px 16px; background: var(--color-primary-700); color: #ffffff; border-radius: 8px; text-decoration: none; font-size: 13px;">
+        Kembali ke Pencarian
+      </a>
+    </div>
   @else
     {{-- Pesan empty-state sesuai spesifikasi Sprint 2 / user --}}
     <div style="text-align: center; padding: 48px 16px; background: #ffffff; border-radius: 12px; margin-top: 16px; border: 1px dashed #d1d5db;">
       <p class="pj-bold" style="font-size: 16px; color: #374151; margin-bottom: 8px;">User tidak tersedia / terdaftar</p>
       <p class="pj-med" style="color: #6b7280; margin: 0 0 16px 0;">Tidak ditemukan teman belajar yang cocok dengan kriteria pencarian ini.</p>
-      <a href="{{ route('cari') }}" class="primary pj-bold" style="display: inline-block; padding: 8px 16px; background: #3525cd; color: #ffffff; border-radius: 8px; text-decoration: none; font-size: 13px;">
+      <a href="{{ route('cari') }}" class="primary pj-bold" style="display: inline-block; padding: 8px 16px; background: var(--color-primary-700); color: #ffffff; border-radius: 8px; text-decoration: none; font-size: 13px;">
         Kembali ke Pencarian
       </a>
     </div>

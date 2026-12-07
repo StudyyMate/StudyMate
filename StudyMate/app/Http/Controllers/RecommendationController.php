@@ -158,32 +158,56 @@ class RecommendationController extends Controller
         /** @var User $currentUser */
         $currentUser = Auth::user();
 
-        $provinsi = $request->query('provinsi');
-        $kota   = $request->query('kota');
-        $gender = $request->query('gender');
-        $prodi  = $request->query('prodi');
-        $bidang = $request->query('bidang');
+        $provinsi = trim((string) $request->query('provinsi', ''));
+        $kota     = trim((string) $request->query('kota', ''));
+        $gender   = trim((string) $request->query('gender', ''));
+        $prodi    = trim((string) $request->query('prodi', ''));
+        $bidang   = trim((string) $request->query('bidang', ''));
+
+        $filters = array_filter([
+            'provinsi' => $provinsi,
+            'kota'     => $kota,
+            'gender'   => $gender,
+            'prodi'    => $prodi,
+            'bidang'   => $bidang,
+        ], fn ($val) => $val !== '');
+
+        // Alternative flow: pencarian tanpa kriteria apapun -> tolak dengan pesan "Data tidak boleh kosong"
+        if (empty($filters)) {
+            $emptyMessage = 'Data tidak boleh kosong. Pilih minimal satu kriteria pencarian.';
+            if ($request->has('submitted') || count($request->query()) > 0) {
+                return redirect()->route('cari')->withErrors([
+                    'search' => $emptyMessage,
+                ]);
+            }
+
+            return view('hasil', [
+                'results'            => collect(),
+                'filters'            => [],
+                'emptyCriteriaError' => $emptyMessage,
+            ]);
+        }
 
         // Query candidates exclude user login
         $query = User::where('id_user', '!=', $currentUser->id_user);
 
-        if (!empty($gender)) {
+        if ($gender !== '') {
             $query->where('gender', $gender);
         }
 
-        if (!empty($prodi)) {
+        if ($prodi !== '') {
             $query->where('prodi', $prodi);
         }
 
-        if (!empty($provinsi)) {
+        if ($provinsi !== '') {
             $query->where('lokasi->provinsi', $provinsi);
         }
 
-        if (!empty($kota)) {
+        if ($kota !== '') {
             $query->where('lokasi->kota', $kota);
         }
 
-        if (!empty($bidang)) {
+        if ($bidang !== '') {
             $query->where(function ($q) use ($bidang) {
                 $q->whereJsonContains('bidang_diminati->predefined', $bidang)
                   ->orWhere('bidang_diminati->custom', $bidang)
@@ -197,14 +221,6 @@ class RecommendationController extends Controller
             $candidate->similarity_score = round($score * 100);
             return $candidate;
         })->sortByDesc('similarity_score')->values();
-
-        $filters = array_filter([
-            'provinsi' => $provinsi,
-            'kota'   => $kota,
-            'gender' => $gender,
-            'prodi'  => $prodi,
-            'bidang' => $bidang,
-        ]);
 
         return view('hasil', compact('results', 'filters'));
     }

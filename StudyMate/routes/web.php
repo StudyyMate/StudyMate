@@ -7,6 +7,8 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RecommendationController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\JadwalController;
+use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\ValidasiController;
 
 // API Proxy Wilayah (Registrasi & Profil)
 Route::get('/api/wilayah/provinces', [RegisterController::class, 'getProvinces']);
@@ -63,9 +65,24 @@ Route::middleware('auth')->group(function () {
     Route::get('/jadwal/search-teman', [JadwalController::class, 'searchTeman'])->name('jadwal.searchTeman');
     Route::post('/jadwal/{jadwal}/respond', [JadwalController::class, 'respond'])->name('jadwal.respond');
 
-    Route::get('/validasi', function () {
-        return view('validasifoto');
-    })->name('validasi');
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('/notifications/toggle', [NotificationController::class, 'togglePreference'])->name('notifications.toggle');
+
+    Route::get('/jadwal/{jadwal}/validasi', [ValidasiController::class, 'showPhotoForm'])->name('validasi.show');
+    Route::post('/jadwal/{jadwal}/validasi', [ValidasiController::class, 'storePhoto'])->name('validasi.store');
+
+    Route::get('/jadwal/{jadwal}/materi', [ValidasiController::class, 'showMateriForm'])->name('materi.show');
+    Route::post('/jadwal/{jadwal}/materi', [ValidasiController::class, 'uploadMateri'])->name('materi.upload');
+
+    Route::get('/kuis/{kuis}', [ValidasiController::class, 'showQuiz'])->name('kuis.show');
+    Route::post('/kuis/{kuis}/submit', [ValidasiController::class, 'submitQuiz'])->name('kuis.submit');
+
+    Route::get('/history', [ValidasiController::class, 'history'])->name('history.index');
+
+    // Fallback route lama diarahkan ke jadwal agar selalu memilih sesi yang valid
+    Route::get('/validasi', fn () => redirect()->route('jadwal'))->name('validasi');
+    Route::get('/materi', fn () => redirect()->route('jadwal'))->name('materi');
+    Route::get('/kuis', fn () => redirect()->route('jadwal'))->name('kuis');
 
     Route::get('/profil', [ProfileController::class, 'show'])->name('profil');
     Route::post('/profil', [ProfileController::class, 'update'])->name('profil.update');
@@ -73,12 +90,4 @@ Route::middleware('auth')->group(function () {
     Route::get('/cari', [RecommendationController::class, 'index'])->name('cari');
     Route::get('/rekomendasi/semua', [RecommendationController::class, 'allRecommendations'])->name('rekomendasi.semua');
     Route::get('/hasil', [RecommendationController::class, 'search'])->name('hasil');
-
-    Route::get('/materi', function () {
-        return view('materi');
-    })->name('materi');
-
-    Route::get('/kuis', function () {
-        return view('kuis');
-    })->name('kuis');
 });

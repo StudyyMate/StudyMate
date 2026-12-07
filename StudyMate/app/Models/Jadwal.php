@@ -42,4 +42,25 @@ class Jadwal extends Model
     {
         return $this->belongsTo(User::class, 'id_teman', 'id_user');
     }
+
+    public function kuisList()
+    {
+        return $this->hasMany(Kuis::class, 'id_jadwal', 'id_jadwal');
+    }
+
+    /**
+     * Ambil data kuis milik user tertentu untuk jadwal ini.
+     */
+    public function kuisForUser(?int $userId): ?Kuis
+    {
+        if (!$userId) {
+            return null;
+        }
+
+        if ($this->relationLoaded('kuisList')) {
+            return $this->kuisList->firstWhere('id_user', $userId);
+        }
+
+        return $this->kuisList()->where('id_user', $userId)->first();
+    }
 }

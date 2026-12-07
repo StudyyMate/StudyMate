@@ -129,4 +129,18 @@ class User extends Authenticatable
     {
         return $this->hasMany(Chat::class, 'id_penerima', 'id_user');
     }
+
+    // ========== RELASI JADWAL & KUIS ==========
+
+    public function kuis()
+    {
+        return $this->hasMany(Kuis::class, 'id_user', 'id_user');
+    }
+
+    public function completedKuis()
+    {
+        return $this->hasMany(Kuis::class, 'id_user', 'id_user')
+            ->where('status_pengerjaan', 'selesai')
+            ->orderByDesc('tanggal_selesai');
+    }
 }

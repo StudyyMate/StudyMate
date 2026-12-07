@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Jadwal;
+use App\Models\Kuis;
 use App\Models\User;
 use App\Services\RecommendationService;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -27,13 +30,60 @@ class RecommendationController extends Controller
         // Ambil rekomendasi berdasarkan Content-Based Filtering
         $recommendations = $this->recommendationService->getRecommendations($currentUser, 6);
 
-        // Ambil ranking streak tertinggi (Top 5)
-        $topStreaks = User::whereNotNull('streak')
+        // Ambil ranking streak tertinggi (Top 5) beserta riwayat kuis yang selesai (SKPL Usecase 11)
+        $topStreaks = User::with(['completedKuis' => function ($q) {
+                $q->select(['id_kuis', 'id_user', 'id_jadwal', 'judul_kuis', 'skor', 'status_pengerjaan', 'tanggal_selesai']);
+            }])
+            ->where('streak', '>', 0)
             ->orderByDesc('streak')
+            ->orderBy('id_user')
             ->take(5)
             ->get();
 
-        return view('dashboard', compact('currentUser', 'recommendations', 'topStreaks'));
+        // Hitung progres streak bulanan (Week 1 - Week 4) bulan berjalan untuk user login
+        $now = Carbon::now();
+        $weeklyStreak = [1 => false, 2 => false, 3 => false, 4 => false];
+
+        $validatedDates = Jadwal::query()
+            ->where(function ($q) use ($currentUser) {
+                $q->where('id_pembuat', $currentUser->id_user)
+                    ->orWhere('id_teman', $currentUser->id_user);
+            })
+            ->where('status_validasi', 'tervalidasi')
+            ->whereYear('tanggal', $now->year)
+            ->whereMonth('tanggal', $now->month)
+            ->pluck('tanggal');
+
+        foreach ($validatedDates as $tgl) {
+            $day = Carbon::parse($tgl)->day;
+            $weekNum = min(4, (int) ceil($day / 7));
+            $weeklyStreak[$weekNum] = true;
+        }
+
+        $completedQuizDates = Kuis::query()
+            ->where('id_user', $currentUser->id_user)
+            ->where('status_pengerjaan', 'selesai')
+            ->whereYear('tanggal_selesai', $now->year)
+            ->whereMonth('tanggal_selesai', $now->month)
+            ->pluck('tanggal_selesai');
+
+        foreach ($completedQuizDates as $tgl) {
+            if ($tgl) {
+                $day = Carbon::parse($tgl)->day;
+                $weekNum = min(4, (int) ceil($day / 7));
+                $weeklyStreak[$weekNum] = true;
+            }
+        }
+
+        $weeksCompleted = count(array_filter($weeklyStreak));
+
+        return view('dashboard', compact(
+            'currentUser',
+            'recommendations',
+            'topStreaks',
+            'weeklyStreak',
+            'weeksCompleted'
+        ));
     }
 
     /**

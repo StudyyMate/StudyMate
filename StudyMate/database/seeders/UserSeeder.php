@@ -113,7 +113,7 @@ class UserSeeder extends Seeder
                         'custom' => $customInterest,
                     ],
                     'foto_profil' => null,
-                    'streak' => ($index * 3 + 7) % 35,
+                    'streak' => 0,
                 ]
             );
         }
@@ -161,7 +161,7 @@ class UserSeeder extends Seeder
                         'custom' => null,
                     ],
                     'foto_profil' => null,
-                    'streak' => ($number * 3 + 7) % 35,
+                    'streak' => 0,
                 ]
             );
         }

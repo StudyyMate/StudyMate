@@ -47,7 +47,12 @@
     @endif
   </section>
 
-  {{-- Grid: Ranking Bulanan & Streak --}}
+  {{-- Grid: Ranking Bulanan Top 5 (Expandable Riwayat Kuis) & Streak Bulanan --}}
+  @php
+    $weeklyStreak = $weeklyStreak ?? [1 => false, 2 => false, 3 => false, 4 => false];
+    $weeksCompleted = $weeksCompleted ?? 0;
+  @endphp
+
   <div class="grid">
     <section class="card rank" aria-labelledby="rank">
       <div class="rank-head">
@@ -56,61 +61,115 @@
         </h2>
         <span class="badge in-semi">Top 5</span>
       </div>
-      <ol class="rank-list">
-        <li class="row top">
-          <div class="row-l">
-            <img src="{{ asset('image/56457.svg') }}" width="13.3333" height="17.5" alt="Peringkat 1" />
-            <span class="av av-36"><span class="clip"><img src="{{ asset('image/682cd.png') }}" style="position:absolute;max-width:none;left:-20.37%;top:-17.2%;width:118.69%;height:212.47%" alt="" /></span></span>
-            <div><p class="name-13 pj-bold">Anasthasya P</p><p class="sub-11 in-reg">Kedokteran Gigi</p></div>
-          </div>
-          <p class="score"><b class="pj-xbold">10.555</b><small class="pj-bold">Streak</small></p>
-        </li>
-        <li class="row">
-          <div class="row-l">
-            <span class="pos in-semi">#2</span>
-            <span class="av av-32"><img src="{{ asset('image/4293c.png') }}" style="left:0.3%;top:-0.95%;width:120.73%;height:117.5%" alt="" /></span>
-            <div><p class="name-13 pj-bold">Difa Andini</p><p class="sub-11 in-reg">Kedokteran Hewan</p></div>
-          </div>
-          <p class="score"><b class="pj-bold">2.180</b><small class="pj-semi">Streak</small></p>
-        </li>
-        <li class="row">
-          <div class="row-l">
-            <span class="pos in-semi">#3</span>
-            <span class="av av-32"><img src="{{ asset('image/adbbd.png') }}" style="left:0;top:0;width:100%;height:100%" alt="" /></span>
-            <div><p class="name-13 pj-bold">Firda Utami</p><p class="sub-11 in-reg">Manajemen</p></div>
-          </div>
-          <p class="score"><b class="pj-bold">1.930</b><small class="pj-semi">Streak</small></p>
-        </li>
-        <li class="row">
-          <div class="row-l">
-            <span class="pos in-semi">#4</span>
-            <span class="av av-32"><img src="{{ asset('image/1f2e8.png') }}" style="left:-1.03%;top:-12.04%;width:100%;height:148.91%" alt="" /></span>
-            <div><p class="name-13 pj-bold">Fairuzzahwa</p><p class="sub-11 in-reg">Statistika</p></div>
-          </div>
-          <p class="score"><b class="pj-bold">1.820</b><small class="pj-semi">Streak</small></p>
-        </li>
-        <li class="row">
-          <div class="row-l">
-            <span class="pos in-semi">#5</span>
-            <span class="av av-32"><img src="{{ asset('image/16a56.png') }}" style="left:0.85%;top:-23.74%;width:100%;height:133.33%" alt="" /></span>
-            <div><p class="name-13 pj-bold">Kadek Kiko</p><p class="sub-11 in-reg">Perhotelan</p></div>
-          </div>
-          <p class="score"><b class="pj-bold">1.750</b><small class="pj-semi">Streak</small></p>
-        </li>
-      </ol>
+
+      @if(isset($topStreaks) && $topStreaks->count() > 0)
+        <ol class="rank-list">
+          @foreach($topStreaks as $index => $leader)
+            @php
+              $rankNum = $index + 1;
+              $isTop = $rankNum === 1;
+              $leaderFoto = $leader->foto_profil
+                ? asset('storage/' . $leader->foto_profil)
+                : asset('image/avatar-default.svg');
+              $quizHistory = $leader->completedKuis ?? collect();
+            @endphp
+            <li class="rank-item">
+              <button
+                type="button"
+                class="row rank-row-btn {{ $isTop ? 'top' : '' }}"
+                data-rank-toggle="rankQuiz-{{ $leader->id_user }}"
+                aria-expanded="false"
+                aria-controls="rankQuiz-{{ $leader->id_user }}"
+              >
+                <div class="row-l">
+                  @if($isTop)
+                    <img src="{{ asset('image/56457.svg') }}" width="13.3333" height="17.5" alt="Peringkat 1" />
+                  @else
+                    <span class="pos in-semi">#{{ $rankNum }}</span>
+                  @endif
+                  <span class="av {{ $isTop ? 'av-36' : 'av-32' }}">
+                    <img src="{{ $leaderFoto }}" class="cover" style="width:100%;height:100%;object-fit:cover;position:static" alt="{{ $leader->nama }}" />
+                  </span>
+                  <div style="text-align:left">
+                    <p class="name-13 pj-bold">{{ $leader->nama }}</p>
+                    <p class="sub-11 in-reg">{{ $leader->prodi ?? 'Mahasiswa' }}</p>
+                  </div>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px">
+                  <p class="score">
+                    <b class="{{ $isTop ? 'pj-xbold' : 'pj-bold' }}">{{ number_format((int) $leader->streak, 0, ',', '.') }}</b>
+                    <small class="{{ $isTop ? 'pj-bold' : 'pj-semi' }}">Streak</small>
+                  </p>
+                  <span class="rank-chev" aria-hidden="true">&#9662;</span>
+                </div>
+              </button>
+
+              {{-- Expand Riwayat Kuis Selesai (SKPL Revisi 4 / Usecase 11) --}}
+              <div class="rank-quiz-panel" id="rankQuiz-{{ $leader->id_user }}" hidden>
+                <p class="rank-quiz-heading pj-bold">Riwayat Kuis Selesai</p>
+                @if($quizHistory->isEmpty())
+                  <p class="rank-quiz-empty in-reg">Belum ada riwayat kuis yang diselesaikan.</p>
+                @else
+                  <ul class="rank-quiz-list">
+                    @foreach($quizHistory->take(5) as $qItem)
+                      <li class="rank-quiz-item">
+                        <span class="rank-quiz-title in-med">{{ $qItem->judul_kuis }}</span>
+                        <span class="rank-quiz-score pj-bold">Skor {{ $qItem->skor }}</span>
+                      </li>
+                    @endforeach
+                  </ul>
+                @endif
+              </div>
+            </li>
+          @endforeach
+        </ol>
+      @else
+        <div style="padding:20px 12px;text-align:center;color:var(--color-text-sub);font-size:12px" class="in-reg">
+          Belum terdapat data sesi belajar untuk perhitungan leaderboard.
+        </div>
+      @endif
     </section>
 
     <section class="card streak" aria-labelledby="streak">
       <div>
         <h2 id="streak" class="pj-bold">Streak Belajar Bulan Ini</h2>
-        <p class="sub-12 in-reg" style="margin-top:2px">3 streak terpenuhi!</p>
+        <p class="sub-12 in-reg" style="margin-top:2px">
+          {{ $weeksCompleted }} dari 4 minggu terpenuhi &bull; Total {{ (int) ($currentUser->streak ?? 0) }} streak
+        </p>
       </div>
       <ol class="weeks">
-        <li class="pj-semi">Week 1 <span class="wk done"><img src="{{ asset('image/e0f80.svg') }}" width="12.225" height="9.01875" alt="Selesai" /></span></li>
-        <li class="pj-semi">Week 2 <span class="wk done"><img src="{{ asset('image/e0f80.svg') }}" width="12.225" height="9.01875" alt="Selesai" /></span></li>
-        <li class="pj-semi">Week 3 <span class="wk done"><img src="{{ asset('image/e0f80.svg') }}" width="12.225" height="9.01875" alt="Selesai" /></span></li>
-        <li class="pj-semi">Week 4 <span class="wk"><i></i></span></li>
+        @for($w = 1; $w <= 4; $w++)
+          @php $done = !empty($weeklyStreak[$w]); @endphp
+          <li class="pj-semi">
+            Week {{ $w }}
+            <span class="wk {{ $done ? 'done' : '' }}">
+              @if($done)
+                <img src="{{ asset('image/e0f80.svg') }}" width="12.225" height="9.01875" alt="Selesai" />
+              @else
+                <i></i>
+              @endif
+            </span>
+          </li>
+        @endfor
       </ol>
     </section>
   </div>
 @endsection
+
+@push('scripts')
+  <script>
+    (function () {
+      document.querySelectorAll('[data-rank-toggle]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var targetId = btn.dataset.rankToggle;
+          var panel = document.getElementById(targetId);
+          if (!panel) return;
+          var willOpen = panel.hidden;
+          panel.hidden = !willOpen;
+          btn.setAttribute('aria-expanded', String(willOpen));
+          btn.classList.toggle('expanded', willOpen);
+        });
+      });
+    })();
+  </script>
+@endpush

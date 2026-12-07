@@ -7,15 +7,15 @@
 @extends('layouts.base')
 
 @section('body')
-  <div class="sub-page @yield('subpage-class')" @yield('subpage-attrs')>
+  <div class="sub-page @yield('subpage-class')" {!! $__env->yieldContent('subpage-attrs') !!}>
     <header class="sub-top">
-      <div class="sub-wrap" @yield('subwrap-attrs')>
-        <div class="sub-top-left" @yield('subtop-left-attrs')>
+      <div class="sub-wrap" {!! $__env->yieldContent('subwrap-attrs') !!}>
+        <div class="sub-top-left" {!! $__env->yieldContent('subtop-left-attrs') !!}>
           <a class="sub-back" href="@yield('back-url', '/jadwal')" aria-label="Kembali">
             <img src="{{ asset('image/6fe11.svg') }}" width="16" height="16" alt="" />
           </a>
           <div>
-            <h1 class="sub-title pj-semi" @yield('subtitle-attrs')>@yield('page-title')</h1>
+            <h1 class="sub-title pj-semi" {!! $__env->yieldContent('subtitle-attrs') !!}>@yield('page-title')</h1>
             @hasSection('page-caption')
               <p class="sub-caption in-reg">@yield('page-caption')</p>
             @endif

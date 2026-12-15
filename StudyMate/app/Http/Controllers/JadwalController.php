@@ -30,9 +30,12 @@ class JadwalController extends Controller
             ->orWhere('id_penerima', $userId)
             ->orderByDesc('waktu_kirim')
             ->get()
-            ->map(fn (Chat $chat) => $chat->id_pengirim === $userId
-                ? $chat->id_penerima
-                : $chat->id_pengirim)
+            ->map(function ($chat) use ($userId) {
+                /** @var Chat $chat */
+                return $chat->id_pengirim === $userId
+                    ? $chat->id_penerima
+                    : $chat->id_pengirim;
+            })
             ->unique()
             ->values();
 
@@ -67,7 +70,8 @@ class JadwalController extends Controller
         // foto dokumentasi bersama sudah tervalidasi DAN kuis milik user ini sendiri sudah selesai.
         $sesiMendatang = $jadwalSaya
             ->whereIn('status_jadwal', ['accepted', 'disetujui'])
-            ->reject(function (Jadwal $j) use ($userId) {
+            ->reject(function ($j) use ($userId) {
+                /** @var Jadwal $j */
                 $myKuis = $j->kuisForUser($userId);
                 return $j->status_validasi === 'tervalidasi'
                     && $myKuis
@@ -87,7 +91,8 @@ class JadwalController extends Controller
         $tomorrow = Carbon::now()->addDay()->toDateString();
 
         $jadwalBesokList = $notifikasiAktif
-            ? $sesiMendatang->filter(function (Jadwal $j) use ($tomorrow) {
+            ? $sesiMendatang->filter(function ($j) use ($tomorrow) {
+                /** @var Jadwal $j */
                 $tgl = $j->tanggal instanceof Carbon
                     ? $j->tanggal->toDateString()
                     : substr((string) $j->tanggal, 0, 10);
@@ -101,7 +106,8 @@ class JadwalController extends Controller
         // Data event untuk widget kalender (#kalender)
         $calendarEvents = $jadwalSaya
             ->whereIn('status_jadwal', ['pending', 'accepted', 'disetujui'])
-            ->map(function (Jadwal $j) use ($userId) {
+            ->map(function ($j) use ($userId) {
+                /** @var Jadwal $j */
                 $isPembuat = $j->id_pembuat === $userId;
                 $partner = $isPembuat ? $j->teman : $j->pembuat;
                 $dateStr = $j->tanggal instanceof Carbon

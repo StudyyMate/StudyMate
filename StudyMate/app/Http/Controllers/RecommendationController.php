@@ -140,7 +140,10 @@ class RecommendationController extends Controller
             ->values()
             ->all();
 
-        $interests = $users->flatMap(fn (User $user) => $user->minat_list)
+        $interests = $users->flatMap(function ($user) {
+                /** @var User $user */
+                return $user->minat_list;
+            })
             ->filter()
             ->unique()
             ->sort()

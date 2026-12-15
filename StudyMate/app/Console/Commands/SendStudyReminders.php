@@ -23,7 +23,8 @@ class SendStudyReminders extends Command
             ->where('pengingat_aktif', true)
             ->whereNull('reminder_sent_at')
             ->get()
-            ->reject(function (Jadwal $j) {
+            ->reject(function ($j) {
+                /** @var Jadwal $j */
                 if ($j->status_validasi !== 'tervalidasi') {
                     return false;
                 }
@@ -35,9 +36,10 @@ class SendStudyReminders extends Command
         $notifiedUsers = 0;
 
         foreach ($jadwals as $jadwal) {
+            /** @var Jadwal $jadwal */
             $pembuat = $jadwal->pembuat;
             $teman   = $jadwal->teman;
-            $tglStr  = $jadwal->tanggal ? $jadwal->tanggal->format('Y-m-d') : $tomorrow;
+            $tglStr  = $jadwal->tanggal ? Carbon::parse($jadwal->tanggal)->format('Y-m-d') : $tomorrow;
 
             if ($pembuat) {
                 if ($pembuat->notifikasi_aktif) {

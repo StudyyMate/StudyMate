@@ -2,9 +2,26 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * @property int $id_jadwal
+ * @property int $id_pembuat
+ * @property int $id_teman
+ * @property string $nama_jadwal
+ * @property Carbon|null $tanggal
+ * @property string $hari
+ * @property string $waktu
+ * @property bool $pengingat_aktif
+ * @property string $status_jadwal
+ * @property string|null $foto_realtime
+ * @property string $status_validasi
+ * @property Carbon|null $reminder_sent_at
+ * @property-read User|null $pembuat
+ * @property-read User|null $teman
+ */
 class Jadwal extends Model
 {
     use HasFactory;

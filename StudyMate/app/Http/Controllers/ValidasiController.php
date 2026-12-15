@@ -350,7 +350,10 @@ class ValidasiController extends Controller
 
         $totalSesiTervalidasi = $riwayatSesi->where('status_validasi', 'tervalidasi')->count();
         $kuisSelesaiList = $riwayatSesi
-            ->map(fn (Jadwal $s) => $s->kuisForUser($userId))
+            ->map(function ($s) use ($userId) {
+                /** @var Jadwal $s */
+                return $s->kuisForUser($userId);
+            })
             ->filter(fn ($k) => $k && $k->status_pengerjaan === 'selesai');
 
         $totalKuisSelesai = $kuisSelesaiList->count();

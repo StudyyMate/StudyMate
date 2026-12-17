@@ -22,6 +22,14 @@
     </div>
     <div class="grid">
       <div class="field">
+        <label class="field-label pj-bold" for="nama">Username / Nama <span class="filter-optional">Opsional</span></label>
+        <div class="select">
+          <span class="lead"><img src="{{ asset('image/186b4.svg') }}" width="15" height="15" alt="" /></span>
+          <input id="nama" name="nama" type="text" placeholder="Ketik username atau nama teman..." value="{{ request('nama') }}" style="width:100%;height:100%;border:none;background:transparent;outline:none;padding:0 14px 0 42px;font:inherit;color:inherit" />
+        </div>
+      </div>
+
+      <div class="field">
         <label class="field-label pj-bold" for="provinsi">Provinsi <span class="filter-optional">Opsional</span></label>
         <div class="select">
           <span class="lead"><img src="{{ asset('image/526d1.svg') }}" width="16" height="16" alt="" /></span>
@@ -156,7 +164,7 @@
     const searchError = document.getElementById('searchError');
     const provinceSelect = document.getElementById('provinsi');
     const citySelect = document.getElementById('kota');
-    const filterSelects = ['provinsi', 'kota', 'gender', 'prodi', 'bidang']
+    const filterSelects = ['nama', 'provinsi', 'kota', 'gender', 'prodi', 'bidang']
       .map(function (id) { return document.getElementById(id); })
       .filter(Boolean);
 
@@ -175,7 +183,8 @@
       });
 
       filterSelects.forEach(function (el) {
-        el.addEventListener('change', function () {
+        const evt = el.tagName === 'INPUT' ? 'input' : 'change';
+        el.addEventListener(evt, function () {
           if (el.value.trim() !== '') {
             searchError.style.display = 'none';
           }

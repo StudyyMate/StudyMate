@@ -161,6 +161,7 @@ class RecommendationController extends Controller
         /** @var User $currentUser */
         $currentUser = Auth::user();
 
+        $nama     = trim((string) $request->query('nama', ''));
         $provinsi = trim((string) $request->query('provinsi', ''));
         $kota     = trim((string) $request->query('kota', ''));
         $gender   = trim((string) $request->query('gender', ''));
@@ -168,6 +169,7 @@ class RecommendationController extends Controller
         $bidang   = trim((string) $request->query('bidang', ''));
 
         $filters = array_filter([
+            'nama'     => $nama,
             'provinsi' => $provinsi,
             'kota'     => $kota,
             'gender'   => $gender,
@@ -193,28 +195,39 @@ class RecommendationController extends Controller
 
         // Query candidates exclude user login
         $query = User::where('id_user', '!=', $currentUser->id_user);
+        $driver = $query->getConnection()->getDriverName();
+
+        if ($nama !== '') {
+            $query->whereRaw('LOWER(nama) LIKE ?', ['%' . mb_strtolower($nama) . '%']);
+        }
 
         if ($gender !== '') {
-            $query->where('gender', $gender);
+            $query->whereRaw('LOWER(gender) = ?', [mb_strtolower($gender)]);
         }
 
         if ($prodi !== '') {
-            $query->where('prodi', $prodi);
+            $query->whereRaw('LOWER(prodi) LIKE ?', ['%' . mb_strtolower($prodi) . '%']);
         }
 
         if ($provinsi !== '') {
-            $query->where('lokasi->provinsi', $provinsi);
+            $provExpr = $driver === 'sqlite'
+                ? "LOWER(json_extract(lokasi, '$.provinsi'))"
+                : "LOWER(JSON_UNQUOTE(JSON_EXTRACT(lokasi, '$.provinsi')))";
+            $query->whereRaw("{$provExpr} = ?", [mb_strtolower($provinsi)]);
         }
 
         if ($kota !== '') {
-            $query->where('lokasi->kota', $kota);
+            $kotaExpr = $driver === 'sqlite'
+                ? "LOWER(json_extract(lokasi, '$.kota'))"
+                : "LOWER(JSON_UNQUOTE(JSON_EXTRACT(lokasi, '$.kota')))";
+            $query->whereRaw("{$kotaExpr} = ?", [mb_strtolower($kota)]);
         }
 
         if ($bidang !== '') {
             $query->where(function ($q) use ($bidang) {
                 $q->whereJsonContains('bidang_diminati->predefined', $bidang)
                   ->orWhere('bidang_diminati->custom', $bidang)
-                  ->orWhere('bidang_diminati', 'LIKE', '%' . $bidang . '%');
+                  ->orWhereRaw('LOWER(CAST(bidang_diminati AS CHAR)) LIKE ?', ['%' . mb_strtolower($bidang) . '%']);
             });
         }
 

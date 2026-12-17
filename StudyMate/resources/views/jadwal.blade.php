@@ -252,20 +252,6 @@
     </ul>
   </section>
 
-  {{-- Tombol menuju halaman History Pembelajaran (di atas card Kalender) --}}
-  <a class="jd-history-cta" href="{{ route('history.index') }}">
-    <div class="jd-history-left">
-      <span class="jd-history-ico">
-        <img src="{{ asset('image/87493.svg') }}" width="14" height="17" alt="" />
-      </span>
-      <div>
-        <p class="jd-history-title pj-bold">History Pembelajaran</p>
-        <p class="jd-history-sub in-reg">Lihat arsip foto dokumentasi &amp; nilai kuis tiap sesi belajarmu</p>
-      </div>
-    </div>
-    <span class="jd-history-arrow pj-bold">Buka &rsaquo;</span>
-  </a>
-
   {{-- Kalender Sesi Belajar (#kalender) --}}
   <section id="kalender" class="jd-cal-card" aria-labelledby="kalenderTitle">
     <div class="jd-cal-head">

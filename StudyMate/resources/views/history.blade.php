@@ -6,8 +6,8 @@
 
 @section('content')
   <div class="hs-top-row">
-    <a class="hs-back pj-semi" href="{{ route('jadwal') }}">
-      &larr; Kembali ke Jadwal
+    <a class="hs-back pj-semi" href="{{ route('profil') }}">
+      &larr; Kembali ke Profil
     </a>
   </div>
 

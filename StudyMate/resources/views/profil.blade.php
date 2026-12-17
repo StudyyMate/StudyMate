@@ -525,6 +525,20 @@
     </form>
   </div>
 
+  {{-- Tombol menuju halaman History Pembelajaran (di bawah card profil) --}}
+  <a class="jd-history-cta" href="{{ route('history.index') }}" style="margin-top:16px">
+    <div class="jd-history-left">
+      <span class="jd-history-ico">
+        <img src="{{ asset('image/87493.svg') }}" width="14" height="17" alt="" />
+      </span>
+      <div>
+        <p class="jd-history-title pj-bold">History Pembelajaran</p>
+        <p class="jd-history-sub in-reg">Lihat arsip foto dokumentasi &amp; nilai kuis tiap sesi belajarmu</p>
+      </div>
+    </div>
+    <span class="jd-history-arrow pj-bold">Buka &rsaquo;</span>
+  </a>
+
   <script>
     document.addEventListener('DOMContentLoaded', function() {
       // 1. Toggle Mode View vs Edit dalam 1 halaman

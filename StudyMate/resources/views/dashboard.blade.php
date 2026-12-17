@@ -87,8 +87,8 @@
                   @else
                     <span class="pos in-semi">#{{ $rankNum }}</span>
                   @endif
-                  <span class="av {{ $isTop ? 'av-36' : 'av-32' }}">
-                    <img src="{{ $leaderFoto }}" class="cover" style="width:100%;height:100%;object-fit:cover;position:static" alt="{{ $leader->nama }}" />
+                  <span class="av {{ $isTop ? 'av-36' : 'av-32' }}" style="overflow:hidden;border-radius:50%;display:inline-flex">
+                    <img src="{{ $leaderFoto }}" class="cover" style="width:100%;height:100%;object-fit:cover;position:static;border-radius:50%;display:block" alt="{{ $leader->nama }}" />
                   </span>
                   <div style="text-align:left">
                     <p class="name-13 pj-bold">{{ $leader->nama }}</p>

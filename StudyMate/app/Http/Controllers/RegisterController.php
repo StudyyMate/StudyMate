@@ -104,14 +104,24 @@ class RegisterController extends Controller
     public function prodiStore(Request $request)
     {
         $data = $request->validate([
-            'prodi'   => ['required', 'string', 'max:100'],
-            'jurusan' => ['nullable', 'string', 'max:50'],
+            'prodi'       => ['required', 'string', 'max:100'],
+            'prodi_other' => ['nullable', 'string', 'max:100'],
+            'jurusan'     => ['nullable', 'string', 'max:50'],
         ], [
             'prodi.required' => 'Data tidak boleh kosong.',
         ]);
 
+        $prodi = trim($data['prodi']);
+        if ($prodi === 'Other') {
+            $customProdi = trim((string) ($data['prodi_other'] ?? ''));
+            if ($customProdi === '') {
+                return back()->withInput()->withErrors(['prodi' => 'Data tidak boleh kosong.']);
+            }
+            $prodi = $customProdi;
+        }
+
         session([
-            'register.prodi'   => $data['prodi'],
+            'register.prodi'   => $prodi,
             'register.jurusan' => $data['jurusan'] ?? null,
         ]);
 
